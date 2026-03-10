@@ -1,4 +1,5 @@
-import type { FormEvent } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
+import { Button, Card, CardContent, Stack, TextField, Typography } from '@mui/material'
 
 interface ScanFormProps {
   value: string
@@ -19,27 +20,38 @@ export function ScanForm({
   }
 
   return (
-    <form className="panel scan-form" onSubmit={handleSubmit}>
-      <div className="panel-header">
-        <h2>Target URL</h2>
-        <p>
-          Enter a website address such as https://example.com or example.com.
-        </p>
-      </div>
+    <Card component="form" onSubmit={handleSubmit}>
+      <CardContent sx={{ p: { xs: 3, md: 3.5 } }}>
+        <Stack spacing={2.5}>
+          <Stack spacing={0.75}>
+            <Typography variant="h5">Целевой URL</Typography>
+            <Typography color="text.secondary">
+              Введите адрес сайта, например `https://example.com` или `example.com`.
+            </Typography>
+          </Stack>
 
-      <div className="scan-form-row">
-        <input
-          className="url-input"
-          type="text"
-          placeholder="https://example.com"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          disabled={loading}
-        />
-        <button className="primary-button" type="submit" disabled={loading}>
-          {loading ? 'Scanning...' : 'Start scan'}
-        </button>
-      </div>
-    </form>
+          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+            <TextField
+              type="text"
+              placeholder="https://example.com"
+              value={value}
+              onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                onChange(event.target.value)
+              }
+              disabled={loading}
+              label="Адрес для проверки"
+            />
+            <Button
+              type="submit"
+              disabled={loading}
+              size="large"
+              sx={{ minWidth: { md: 190 }, px: 3 }}
+            >
+              {loading ? 'Идёт проверка...' : 'Запустить проверку'}
+            </Button>
+          </Stack>
+        </Stack>
+      </CardContent>
+    </Card>
   )
 }

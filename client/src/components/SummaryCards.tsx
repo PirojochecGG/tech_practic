@@ -1,3 +1,4 @@
+import { Card, CardContent, Grid, Stack, Typography } from '@mui/material'
 import type { ScanResponse } from '../types'
 
 interface SummaryCardsProps {
@@ -6,34 +7,72 @@ interface SummaryCardsProps {
 
 export function SummaryCards({ result }: SummaryCardsProps) {
   const { summary, metadata } = result
+  const riskLabelMap = {
+    low: 'Низкий',
+    medium: 'Средний',
+    high: 'Высокий',
+  } as const
 
   return (
-    <section className="summary-grid">
-      <article className="panel summary-card">
-        <span className="summary-label">Score</span>
-        <strong className="summary-value">{summary.score}/100</strong>
-      </article>
+    <Grid container spacing={2}>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Card sx={{ height: '100%' }}>
+          <CardContent>
+            <Typography color="text.secondary" variant="body2" gutterBottom>
+              Итоговый балл
+            </Typography>
+            <Typography variant="h4">{summary.score}/100</Typography>
+          </CardContent>
+        </Card>
+      </Grid>
 
-      <article className="panel summary-card">
-        <span className="summary-label">Overall risk</span>
-        <strong className={`summary-value risk-${summary.overall_risk}`}>
-          {summary.overall_risk.toUpperCase()}
-        </strong>
-      </article>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Card sx={{ height: '100%' }}>
+          <CardContent>
+            <Typography color="text.secondary" variant="body2" gutterBottom>
+              Общий риск
+            </Typography>
+            <Typography
+              variant="h4"
+              color={
+                summary.overall_risk === 'high'
+                  ? 'error.main'
+                  : summary.overall_risk === 'medium'
+                    ? 'warning.main'
+                    : 'success.main'
+              }
+            >
+              {riskLabelMap[summary.overall_risk]}
+            </Typography>
+          </CardContent>
+        </Card>
+      </Grid>
 
-      <article className="panel summary-card">
-        <span className="summary-label">HTTP status</span>
-        <strong className="summary-value">
-          {metadata.http_status ?? 'N/A'}
-        </strong>
-      </article>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Card sx={{ height: '100%' }}>
+          <CardContent>
+            <Typography color="text.secondary" variant="body2" gutterBottom>
+              HTTP-статус
+            </Typography>
+            <Typography variant="h4">{metadata.http_status ?? 'Н/Д'}</Typography>
+          </CardContent>
+        </Card>
+      </Grid>
 
-      <article className="panel summary-card">
-        <span className="summary-label">Final URL</span>
-        <strong className="summary-url">
-          {metadata.final_url ?? 'Not resolved'}
-        </strong>
-      </article>
-    </section>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Card sx={{ height: '100%' }}>
+          <CardContent>
+            <Stack spacing={1}>
+              <Typography color="text.secondary" variant="body2">
+                Итоговый URL
+              </Typography>
+              <Typography sx={{ wordBreak: 'break-word' }}>
+                {metadata.final_url ?? 'Не удалось определить'}
+              </Typography>
+            </Stack>
+          </CardContent>
+        </Card>
+      </Grid>
+    </Grid>
   )
 }

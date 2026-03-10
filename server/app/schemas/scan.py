@@ -14,7 +14,7 @@ class ScanRequest(BaseModel):
         ...,
         min_length=1,
         examples=["https://example.com", "example.com"],
-        description="Target URL to audit. HTTP and HTTPS are supported.",
+        description="Целевой URL для аудита. Поддерживаются HTTP и HTTPS.",
     )
 
     @field_validator("target_url")
@@ -23,7 +23,7 @@ class ScanRequest(BaseModel):
         raw = value.strip()
 
         if not raw:
-            raise ValueError("URL must not be empty.")
+            raise ValueError("URL не должен быть пустым.")
 
         if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", raw):
             raw = f"https://{raw}"
@@ -31,7 +31,7 @@ class ScanRequest(BaseModel):
         parsed = urlparse(raw)
 
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            raise ValueError("Only absolute HTTP/HTTPS URLs are supported.")
+            raise ValueError("Поддерживаются только абсолютные URL с HTTP или HTTPS.")
 
         return raw
 

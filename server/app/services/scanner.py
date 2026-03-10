@@ -149,23 +149,23 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
             checks.append(
                 ScanCheck(
                     code="https_available",
-                    title="HTTPS available",
+                    title="Доступность HTTPS",
                     status="pass",
                     risk="low",
-                    details="Target is reachable over HTTPS.",
-                    recommendation="Keep TLS enabled and certificates valid.",
+                    details="Целевой ресурс доступен по HTTPS.",
+                    recommendation="Сохраняйте TLS включённым и следите за валидностью сертификатов.",
                 )
             )
         else:
-            details = https_result.error or "HTTPS request failed."
+            details = https_result.error or "Не удалось выполнить HTTPS-запрос."
             checks.append(
                 ScanCheck(
                     code="https_available",
-                    title="HTTPS available",
+                    title="Доступность HTTPS",
                     status="fail",
                     risk="high",
                     details=details,
-                    recommendation="Enable HTTPS and install a valid TLS certificate.",
+                    recommendation="Включите HTTPS и установите корректный TLS-сертификат.",
                 )
             )
 
@@ -173,33 +173,33 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
             checks.append(
                 ScanCheck(
                     code="http_redirects_to_https",
-                    title="HTTP redirects to HTTPS",
+                    title="Перенаправление HTTP на HTTPS",
                     status="pass",
                     risk="low",
-                    details="HTTP requests are redirected to HTTPS.",
-                    recommendation="Keep the redirect enabled permanently.",
+                    details="HTTP-запросы перенаправляются на HTTPS.",
+                    recommendation="Сохраняйте постоянное перенаправление включённым.",
                 )
             )
         elif http_result.response:
             checks.append(
                 ScanCheck(
                     code="http_redirects_to_https",
-                    title="HTTP redirects to HTTPS",
+                    title="Перенаправление HTTP на HTTPS",
                     status="warn",
                     risk="medium",
-                    details="HTTP is reachable but does not redirect to HTTPS.",
-                    recommendation="Configure a permanent redirect from HTTP to HTTPS.",
+                    details="HTTP доступен, но не перенаправляет на HTTPS.",
+                    recommendation="Настройте постоянный редирект с HTTP на HTTPS.",
                 )
             )
         else:
             checks.append(
                 ScanCheck(
                     code="http_redirects_to_https",
-                    title="HTTP redirects to HTTPS",
+                    title="Перенаправление HTTP на HTTPS",
                     status="info",
                     risk="info",
-                    details=http_result.error or "HTTP behaviour could not be verified.",
-                    recommendation="Verify redirect behaviour manually if needed.",
+                    details=http_result.error or "Не удалось проверить поведение HTTP.",
+                    recommendation="При необходимости проверьте редирект вручную.",
                 )
             )
 
@@ -212,8 +212,8 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
                         title="HSTS",
                         status="pass",
                         risk="low",
-                        details="Strict-Transport-Security header is present.",
-                        recommendation="Keep HSTS configured on HTTPS responses.",
+                        details="Заголовок Strict-Transport-Security присутствует.",
+                        recommendation="Оставьте HSTS настроенным для HTTPS-ответов.",
                         evidence=hsts_header,
                     )
                 )
@@ -224,8 +224,8 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
                         title="HSTS",
                         status="warn",
                         risk="medium",
-                        details="Strict-Transport-Security header is missing.",
-                        recommendation="Add HSTS after confirming HTTPS works correctly everywhere.",
+                        details="Заголовок Strict-Transport-Security отсутствует.",
+                        recommendation="Добавьте HSTS после проверки, что HTTPS корректно работает везде.",
                     )
                 )
         else:
@@ -235,8 +235,8 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
                     title="HSTS",
                     status="info",
                     risk="info",
-                    details="HSTS was not evaluated because HTTPS is not available.",
-                    recommendation="Enable HTTPS first, then configure HSTS.",
+                    details="HSTS не оценивался, потому что HTTPS недоступен.",
+                    recommendation="Сначала включите HTTPS, затем настройте HSTS.",
                 )
             )
 
@@ -247,8 +247,8 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
                     title="Content-Security-Policy",
                     status="pass",
                     risk="low",
-                    details="CSP header is present.",
-                    recommendation="Review the policy regularly and keep it restrictive.",
+                    details="Заголовок CSP присутствует.",
+                    recommendation="Регулярно пересматривайте политику и сохраняйте её строгой.",
                     evidence=csp,
                 )
             )
@@ -259,8 +259,8 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
                     title="Content-Security-Policy",
                     status="warn",
                     risk="medium",
-                    details="CSP header is missing.",
-                    recommendation="Add a Content-Security-Policy header.",
+                    details="Заголовок CSP отсутствует.",
+                    recommendation="Добавьте заголовок Content-Security-Policy.",
                 )
             )
 
@@ -272,8 +272,8 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
                     title="X-Content-Type-Options",
                     status="pass",
                     risk="low",
-                    details="X-Content-Type-Options is configured with nosniff.",
-                    recommendation="Keep nosniff enabled for script and style resources.",
+                    details="X-Content-Type-Options настроен со значением nosniff.",
+                    recommendation="Сохраняйте nosniff для скриптов и стилей.",
                     evidence=x_content_type_options,
                 )
             )
@@ -284,8 +284,8 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
                     title="X-Content-Type-Options",
                     status="warn",
                     risk="medium",
-                    details="X-Content-Type-Options: nosniff is missing.",
-                    recommendation="Add X-Content-Type-Options: nosniff.",
+                    details="Значение X-Content-Type-Options: nosniff отсутствует.",
+                    recommendation="Добавьте X-Content-Type-Options: nosniff.",
                 )
             )
 
@@ -294,11 +294,11 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
             checks.append(
                 ScanCheck(
                     code="referrer_policy",
-                    title="Referrer-Policy",
+                    title="Политика Referer",
                     status="pass",
                     risk="low",
-                    details="Referrer-Policy header is present.",
-                    recommendation="Keep a privacy-friendly referrer policy configured.",
+                    details="Заголовок Referrer-Policy присутствует.",
+                    recommendation="Используйте политику referer, безопасную для приватности.",
                     evidence=referrer_policy,
                 )
             )
@@ -306,11 +306,11 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
             checks.append(
                 ScanCheck(
                     code="referrer_policy",
-                    title="Referrer-Policy",
+                    title="Политика Referer",
                     status="warn",
                     risk="low",
-                    details="Referrer-Policy header is missing.",
-                    recommendation="Add Referrer-Policy, for example strict-origin-when-cross-origin.",
+                    details="Заголовок Referrer-Policy отсутствует.",
+                    recommendation="Добавьте Referrer-Policy, например strict-origin-when-cross-origin.",
                 )
             )
 
@@ -323,11 +323,11 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
             checks.append(
                 ScanCheck(
                     code="anti_framing",
-                    title="Anti-framing protection",
+                    title="Защита от встраивания",
                     status="pass",
                     risk="low",
-                    details="Embedding restrictions are configured.",
-                    recommendation="Prefer CSP frame-ancestors as the main modern mechanism.",
+                    details="Ограничения на встраивание настроены.",
+                    recommendation="Предпочтительно использовать CSP frame-ancestors как основной современный механизм.",
                     evidence=str(anti_framing_evidence),
                 )
             )
@@ -335,11 +335,11 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
             checks.append(
                 ScanCheck(
                     code="anti_framing",
-                    title="Anti-framing protection",
+                    title="Защита от встраивания",
                     status="warn",
                     risk="medium",
-                    details="No clickjacking protection header was detected.",
-                    recommendation="Add CSP frame-ancestors and optionally X-Frame-Options for legacy support.",
+                    details="Заголовки защиты от кликджекинга не обнаружены.",
+                    recommendation="Добавьте CSP frame-ancestors и при необходимости X-Frame-Options для старых клиентов.",
                 )
             )
 
@@ -351,8 +351,8 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
                     title="Permissions-Policy",
                     status="pass",
                     risk="low",
-                    details="Permissions-Policy header is present.",
-                    recommendation="Keep browser features limited to what the app really needs.",
+                    details="Заголовок Permissions-Policy присутствует.",
+                    recommendation="Ограничивайте возможности браузера только тем, что действительно нужно приложению.",
                     evidence=permissions_policy,
                 )
             )
@@ -363,8 +363,8 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
                     title="Permissions-Policy",
                     status="warn",
                     risk="low",
-                    details="Permissions-Policy header is missing.",
-                    recommendation="Consider adding Permissions-Policy to restrict unnecessary browser features.",
+                    details="Заголовок Permissions-Policy отсутствует.",
+                    recommendation="Рассмотрите добавление Permissions-Policy для ограничения лишних возможностей браузера.",
                 )
             )
 
@@ -373,11 +373,11 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
             checks.append(
                 ScanCheck(
                     code="server_header_exposure",
-                    title="Server header exposure",
+                    title="Раскрытие заголовка Server",
                     status="warn",
                     risk=risk,
-                    details="Server banner is exposed in the response headers.",
-                    recommendation="Hide or minimize server banner details where possible.",
+                    details="Баннер сервера раскрывается в заголовках ответа.",
+                    recommendation="По возможности скрывайте или минимизируйте детали баннера сервера.",
                     evidence=server_header,
                 )
             )
@@ -385,11 +385,11 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
             checks.append(
                 ScanCheck(
                     code="server_header_exposure",
-                    title="Server header exposure",
+                    title="Раскрытие заголовка Server",
                     status="pass",
                     risk="low",
-                    details="No Server header was detected.",
-                    recommendation="Keep banner disclosure minimized.",
+                    details="Заголовок Server не обнаружен.",
+                    recommendation="Сохраняйте минимальное раскрытие информации о сервере.",
                 )
             )
 
@@ -397,22 +397,22 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
             checks.append(
                 ScanCheck(
                     code="directory_listing",
-                    title="Directory listing",
+                    title="Листинг директорий",
                     status="fail",
                     risk="high",
-                    details="The response looks like an open directory listing.",
-                    recommendation="Disable autoindex or directory listing on the web server.",
+                    details="Ответ похож на открытый листинг директорий.",
+                    recommendation="Отключите autoindex или показ содержимого директорий на веб-сервере.",
                 )
             )
         else:
             checks.append(
                 ScanCheck(
                     code="directory_listing",
-                    title="Directory listing",
+                    title="Листинг директорий",
                     status="pass",
                     risk="low",
-                    details="No obvious directory listing pattern was detected.",
-                    recommendation="Keep directory indexing disabled.",
+                    details="Явных признаков листинга директорий не обнаружено.",
+                    recommendation="Сохраняйте индексацию директорий отключённой.",
                 )
             )
 
@@ -445,11 +445,11 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
                 checks.append(
                     ScanCheck(
                         code="sensitive_paths",
-                        title="Sensitive paths",
+                        title="Чувствительные пути",
                         status="fail",
                         risk="high",
-                        details=f"Potentially sensitive endpoints are reachable: {details}.",
-                        recommendation="Remove, restrict, or block access to sensitive files and service endpoints.",
+                        details=f"Потенциально чувствительные конечные точки доступны: {details}.",
+                        recommendation="Удалите, ограничьте или заблокируйте доступ к чувствительным файлам и служебным точкам.",
                     )
                 )
             elif visible_findings:
@@ -459,33 +459,33 @@ async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
                 checks.append(
                     ScanCheck(
                         code="sensitive_paths",
-                        title="Sensitive paths",
+                        title="Чувствительные пути",
                         status="warn",
                         risk="medium",
-                        details=f"Administrative or service endpoints were discovered: {details}.",
-                        recommendation="Review whether these endpoints should be public and protect them if needed.",
+                        details=f"Обнаружены административные или служебные конечные точки: {details}.",
+                        recommendation="Проверьте, должны ли эти точки быть публичными, и защитите их при необходимости.",
                     )
                 )
             else:
                 checks.append(
                     ScanCheck(
                         code="sensitive_paths",
-                        title="Sensitive paths",
+                        title="Чувствительные пути",
                         status="pass",
                         risk="low",
-                        details="No configured sensitive paths were discovered.",
-                        recommendation="Keep unnecessary endpoints disabled.",
+                        details="Настроенные чувствительные пути не обнаружены.",
+                        recommendation="Оставляйте ненужные конечные точки отключёнными.",
                     )
                 )
         else:
             checks.append(
                 ScanCheck(
                     code="sensitive_paths",
-                    title="Sensitive paths",
+                    title="Чувствительные пути",
                     status="info",
                     risk="info",
-                    details="Path probing was skipped because the target was not reachable.",
-                    recommendation="Retry after confirming the target URL is accessible.",
+                    details="Проверка путей пропущена, потому что целевой ресурс недоступен.",
+                    recommendation="Повторите попытку после проверки доступности целевого URL.",
                 )
             )
 

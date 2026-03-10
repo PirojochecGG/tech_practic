@@ -15,7 +15,7 @@ export async function startScan(targetUrl: string): Promise<ScanResponse> {
   })
 
   if (!response.ok) {
-    let message = 'Scan request failed.'
+    let message = 'Не удалось выполнить запрос на сканирование.'
 
     try {
       const errorPayload = await response.json()
