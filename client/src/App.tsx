@@ -15,6 +15,7 @@ import { ResultTable } from './components/ResultTable'
 import { ScanForm } from './components/ScanForm'
 import { SummaryCards } from './components/SummaryCards'
 import type { ScanResponse } from './types'
+import { validateScanTarget } from './urlValidation'
 
 function App() {
   const [targetUrl, setTargetUrl] = useState('https://example.com')
@@ -38,8 +39,10 @@ function App() {
   const handleScan = async () => {
     const trimmed = targetUrl.trim()
 
-    if (!trimmed) {
-      setError('Укажите URL перед запуском проверки.')
+    const validationError = validateScanTarget(trimmed)
+    if (validationError) {
+      setError(validationError)
+      setResult(null)
       return
     }
 

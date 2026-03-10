@@ -19,7 +19,7 @@ export async function startScan(targetUrl: string): Promise<ScanResponse> {
 
     try {
       const errorPayload = await response.json()
-      message = errorPayload.detail ?? message
+      message = extractErrorMessage(errorPayload) ?? message
     } catch {
       // ignore JSON parse errors and use fallback message
     }
@@ -28,4 +28,28 @@ export async function startScan(targetUrl: string): Promise<ScanResponse> {
   }
 
   return response.json() as Promise<ScanResponse>
+}
+
+function extractErrorMessage(payload: unknown): string | null {
+  if (!payload || typeof payload !== 'object') {
+    return null
+  }
+
+  const detail = 'detail' in payload ? payload.detail : null
+  if (typeof detail === 'string') {
+    return detail
+  }
+
+  if (Array.isArray(detail)) {
+    const firstMessage = detail.find(
+      (item): item is { msg: string } =>
+        typeof item === 'object' &&
+        item !== null &&
+        'msg' in item &&
+        typeof item.msg === 'string',
+    )
+    return firstMessage?.msg ?? null
+  }
+
+  return null
 }

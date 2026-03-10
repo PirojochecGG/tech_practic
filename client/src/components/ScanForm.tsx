@@ -27,6 +27,8 @@ export function ScanForm({
             <Typography variant="h5">Целевой URL</Typography>
             <Typography color="text.secondary">
               Введите адрес сайта, например `https://example.com` или `example.com`.
+              Поддерживаются только HTTP/HTTPS; локальные и внутренние адреса
+              разрешены только в режиме lab-only.
             </Typography>
           </Stack>
 

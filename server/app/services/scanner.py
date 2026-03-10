@@ -9,6 +9,7 @@ from urllib.parse import urlparse, urlunparse
 import httpx
 
 from app.core.config import Settings
+from app.core.url_validation import normalize_target_url
 from app.schemas.scan import ScanCheck, ScanMetadata, ScanResponse, ScanSummary
 
 
@@ -111,7 +112,10 @@ def overall_risk_from_score(score: int) -> str:
 
 
 async def run_scan(target_url: str, settings: Settings) -> ScanResponse:
-    normalized_url = target_url
+    normalized_url = normalize_target_url(
+        target_url,
+        allow_private_targets=settings.lab_only_mode,
+    ).normalized_url
     https_url, http_url = build_url_variants(normalized_url)
 
     async with httpx.AsyncClient(

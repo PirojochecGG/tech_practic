@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     frontend_origin: str = "http://localhost:5173"
     request_timeout_seconds: float = 10.0
     user_agent: str = "WebSecurityQuickAudit/1.0"
+    lab_only_mode: bool = False
     sensitive_paths: str = (
         "/.env,/.git/HEAD,/backup.zip,/config.php,"
         "/phpinfo.php,/server-status,/swagger-ui.html,/admin"

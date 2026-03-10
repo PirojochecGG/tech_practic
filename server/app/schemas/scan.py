@@ -1,7 +1,5 @@
-import re
 from datetime import datetime
 from typing import Literal
-from urllib.parse import urlparse
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -14,7 +12,10 @@ class ScanRequest(BaseModel):
         ...,
         min_length=1,
         examples=["https://example.com", "example.com"],
-        description="Целевой URL для аудита. Поддерживаются HTTP и HTTPS.",
+        description=(
+            "Целевой URL для аудита. Поддерживаются HTTP и HTTPS; локальные и "
+            "внутренние адреса запрещены, если не включён режим lab-only."
+        ),
     )
 
     @field_validator("target_url")
@@ -24,14 +25,6 @@ class ScanRequest(BaseModel):
 
         if not raw:
             raise ValueError("URL не должен быть пустым.")
-
-        if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", raw):
-            raw = f"https://{raw}"
-
-        parsed = urlparse(raw)
-
-        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            raise ValueError("Поддерживаются только абсолютные URL с HTTP или HTTPS.")
 
         return raw
 
