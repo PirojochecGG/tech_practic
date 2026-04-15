@@ -1,6 +1,14 @@
 export type CheckStatus = 'pass' | 'warn' | 'fail' | 'info'
 export type RiskLevel = 'info' | 'low' | 'medium' | 'high'
 
+export interface ScanOptions {
+  transport_security: boolean
+  security_headers: boolean
+  cross_origin_policy: boolean
+  cookie_security: boolean
+  exposure_checks: boolean
+}
+
 export interface ScanCheck {
   code: string
   title: string

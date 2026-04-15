@@ -1,47 +1,40 @@
-import {
-  Box,
-  Card,
-  CardContent,
-  Chip,
-  Container,
-  Grid,
-  Stack,
-  Typography,
-} from '@mui/material'
-import { ShieldRounded, TravelExploreRounded } from '@mui/icons-material'
-import { useMemo, useState } from 'react'
+import { Alert, Box, Divider, Stack, Typography } from '@mui/material'
+import { ShieldRounded } from '@mui/icons-material'
+import { useState } from 'react'
 import { startScan } from './api'
 import { ResultTable } from './components/ResultTable'
 import { ScanForm } from './components/ScanForm'
 import { SummaryCards } from './components/SummaryCards'
-import type { ScanResponse } from './types'
+import type { ScanOptions, ScanResponse } from './types'
 import { validateScanTarget } from './urlValidation'
+
+const defaultOptions: ScanOptions = {
+  transport_security: true,
+  security_headers: true,
+  cross_origin_policy: true,
+  cookie_security: true,
+  exposure_checks: true,
+}
 
 function App() {
   const [targetUrl, setTargetUrl] = useState('https://example.com')
+  const [options, setOptions] = useState<ScanOptions>(defaultOptions)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState<ScanResponse | null>(null)
 
-  const resultStats = useMemo(() => {
-    if (!result) {
-      return null
-    }
-
-    return [
-      { label: 'Пройдено', value: result.summary.passed },
-      { label: 'Предупреждения', value: result.summary.warnings },
-      { label: 'Ошибки', value: result.summary.failed },
-      { label: 'Справочно', value: result.summary.informational },
-    ]
-  }, [result])
-
   const handleScan = async () => {
     const trimmed = targetUrl.trim()
-
     const validationError = validateScanTarget(trimmed)
+
     if (validationError) {
       setError(validationError)
+      setResult(null)
+      return
+    }
+
+    if (!Object.values(options).some(Boolean)) {
+      setError('Выберите хотя бы один параметр проверки.')
       setResult(null)
       return
     }
@@ -50,11 +43,11 @@ function App() {
     setError('')
 
     try {
-      const scanResult = await startScan(trimmed)
+      const scanResult = await startScan(trimmed, options)
       setResult(scanResult)
     } catch (scanError) {
       const message =
-        scanError instanceof Error ? scanError.message : 'Неизвестная ошибка'
+        scanError instanceof Error ? scanError.message : 'Не удалось выполнить проверку.'
       setError(message)
       setResult(null)
     } finally {
@@ -66,117 +59,166 @@ function App() {
     <Box
       sx={{
         minHeight: '100vh',
+        height: { xs: 'auto', lg: '100vh' },
+        overflow: { xs: 'visible', lg: 'hidden' },
         background:
-          'radial-gradient(circle at top left, rgba(15, 118, 110, 0.18), transparent 28%), radial-gradient(circle at top right, rgba(217, 119, 6, 0.14), transparent 24%), linear-gradient(180deg, #f4efe5 0%, #efe6d6 100%)',
-        py: { xs: 3, md: 6 },
+          'radial-gradient(circle at top left, rgba(245, 158, 11, 0.14), transparent 28%), radial-gradient(circle at bottom right, rgba(217, 119, 6, 0.1), transparent 22%), linear-gradient(180deg, #111315 0%, #0b0c0e 100%)',
       }}
     >
-      <Container maxWidth="lg">
-        <Stack spacing={3.5}>
-          <Card
+      <Box
+        sx={{
+          maxWidth: 1760,
+          mx: 'auto',
+          px: { xs: 2, md: 3, xl: 4 },
+          py: { xs: 2, md: 3 },
+          height: '100%',
+        }}
+      >
+        <Box
+          sx={{
+            display: 'grid',
+            gap: 2,
+            height: '100%',
+            gridTemplateColumns: { xs: '1fr', lg: '420px minmax(0, 1fr)' },
+            alignItems: 'stretch',
+          }}
+        >
+          <Box
             sx={{
-              overflow: 'hidden',
+              minHeight: 0,
+              height: '100%',
+              p: { xs: 2, md: 2.5 },
+              borderRadius: 2,
+              border: '1px solid rgba(255,255,255,0.08)',
               background:
-                'linear-gradient(135deg, rgba(10, 74, 69, 0.96) 0%, rgba(15, 118, 110, 0.92) 48%, rgba(180, 83, 9, 0.86) 100%)',
-              color: 'common.white',
+                'linear-gradient(180deg, rgba(34, 36, 41, 0.95) 0%, rgba(24, 25, 29, 0.94) 100%)',
+              boxShadow: '0 18px 50px rgba(0, 0, 0, 0.28)',
+              display: 'flex',
+              flexDirection: 'column',
             }}
           >
-            <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-              <Stack spacing={2.5}>
-                <Stack
-                  direction={{ xs: 'column', sm: 'row' }}
-                  spacing={1.5}
-                  alignItems={{ xs: 'flex-start', sm: 'center' }}
-                >
-                  <Chip
-                    icon={<ShieldRounded />}
-                    label="Учебный аудит веб-безопасности"
-                    sx={{
-                      bgcolor: 'rgba(255,255,255,0.14)',
-                      color: 'common.white',
-                    }}
-                  />
-                  <Chip
-                    icon={<TravelExploreRounded />}
-                    label="Быстрая оценка сайта"
-                    sx={{
-                      bgcolor: 'rgba(255,255,255,0.1)',
-                      color: 'common.white',
-                    }}
-                  />
+            <Stack spacing={2} sx={{ minHeight: 0, flex: 1 }}>
+              <Stack spacing={0.75}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                  <ShieldRounded color="primary" fontSize="small" />
+                  <Typography variant="body2" color="primary.main">
+                    Проверка веб-безопасности
+                  </Typography>
                 </Stack>
-                <Box>
-                  <Typography variant="h3" component="h1" gutterBottom>
-                    Экспресс-проверка безопасности веб-приложения
-                  </Typography>
-                  <Typography variant="body1" sx={{ maxWidth: 760, opacity: 0.92 }}>
-                    Интерфейс показывает результаты проверки HTTPS, заголовков
-                    безопасности, листинга директорий и типовых чувствительных путей.
-                  </Typography>
-                </Box>
+                <Typography variant="h4" component="h1">
+                  Экспресс-проверка
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Короткий аудит веб-приложения: транспорт, заголовки, cross-origin
+                  политики, cookies и типовые признаки лишнего раскрытия.
+                </Typography>
               </Stack>
-            </CardContent>
-          </Card>
 
-          <ScanForm
-            value={targetUrl}
-            loading={loading}
-            onChange={setTargetUrl}
-            onSubmit={handleScan}
-          />
+              <Divider flexItem />
 
-          {error ? (
-            <Card
+              <ScanForm
+                value={targetUrl}
+                loading={loading}
+                options={options}
+                onChange={setTargetUrl}
+                onOptionsChange={setOptions}
+                onSubmit={handleScan}
+              />
+
+              {error ? (
+                <>
+                  <Divider flexItem />
+                  <Alert severity="error" sx={{ borderRadius: 2 }}>
+                    {error}
+                  </Alert>
+                </>
+              ) : null}
+            </Stack>
+          </Box>
+
+          <Box
+            sx={{
+              minWidth: 0,
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 2,
+              overflow: { xs: 'visible', lg: 'hidden' },
+            }}
+          >
+            <Stack
+              direction={{ xs: 'column', md: 'row' }}
+              spacing={1.5}
               sx={{
-                bgcolor: 'error.light',
-                color: 'error.contrastText',
-                border: (theme) => `1px solid ${theme.palette.error.main}`,
+                px: { xs: 0.5, md: 0.75 },
+                justifyContent: 'space-between',
+                alignItems: { xs: 'flex-start', md: 'center' },
               }}
             >
-              <CardContent>
-                <Typography>{error}</Typography>
-              </CardContent>
-            </Card>
-          ) : null}
+              <Typography variant="h5">Результаты и интерпретация</Typography>
+            </Stack>
 
-          {result ? (
-            <>
-              <SummaryCards result={result} />
-
-              {resultStats ? (
-                <Grid container spacing={2}>
-                  {resultStats.map((item) => (
-                    <Grid size={{ xs: 12, sm: 6, md: 3 }} key={item.label}>
-                      <Card sx={{ height: '100%' }}>
-                        <CardContent>
-                          <Typography color="text.secondary" variant="body2" gutterBottom>
-                            {item.label}
-                          </Typography>
-                          <Typography variant="h4">{item.value}</Typography>
-                        </CardContent>
-                      </Card>
-                    </Grid>
-                  ))}
-                </Grid>
-              ) : null}
-
-              <ResultTable checks={result.checks} metadata={result.metadata} />
-            </>
-          ) : (
-            <Card>
-              <CardContent sx={{ p: 4 }}>
-                <Stack spacing={1.5}>
-                  <Typography variant="h5">Проверка ещё не запускалась</Typography>
+            {result ? (
+              <>
+                <SummaryCards result={result} />
+                <ResultTable checks={result.checks} />
+              </>
+            ) : (
+              <Box
+                sx={{
+                  flex: 1,
+                  minHeight: { xs: 320, lg: 0 },
+                  p: { xs: 2.5, md: 3 },
+                  borderRadius: 2,
+                  border: '1px solid rgba(255,255,255,0.08)',
+                  background:
+                    'linear-gradient(180deg, rgba(27, 29, 33, 0.94) 0%, rgba(16, 17, 20, 0.96) 100%)',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <Stack spacing={2} sx={{ maxWidth: 760 }}>
+                  <Typography variant="h4">Проверка еще не запускалась</Typography>
                   <Typography color="text.secondary">
-                    Начните с домена вроде example.com, локального тестового сайта
-                    или любого учебного стенда, который вам разрешено анализировать.
+                    После запуска здесь появятся ключевые показатели и таблица результатов.
+                    Набор проверок зависит от выбранных параметров в левой панели.
                   </Typography>
+                  <Box
+                    sx={{
+                      display: 'grid',
+                      gap: 1.5,
+                      gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' },
+                    }}
+                  >
+                    {[
+                      ['Транспорт', 'HTTPS, редиректы и HSTS.'],
+                      ['Изоляция', 'COOP, CORP, COEP, CORS и политика встраивания.'],
+                      ['Cookies и раскрытие', 'Secure, HttpOnly, SameSite, Server и чувствительные пути.'],
+                    ].map(([title, text]) => (
+                      <Box
+                        key={title}
+                        sx={{
+                          p: 2,
+                          borderRadius: 2,
+                          border: '1px solid rgba(255,255,255,0.06)',
+                          bgcolor: 'rgba(255,255,255,0.03)',
+                        }}
+                      >
+                        <Typography variant="subtitle2" gutterBottom>
+                          {title}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          {text}
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Box>
                 </Stack>
-              </CardContent>
-            </Card>
-          )}
-        </Stack>
-      </Container>
+              </Box>
+            )}
+          </Box>
+        </Box>
+      </Box>
     </Box>
   )
 }

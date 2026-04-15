@@ -1,10 +1,18 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 CheckStatus = Literal["pass", "warn", "fail", "info"]
 RiskLevel = Literal["info", "low", "medium", "high"]
+
+
+class ScanOptions(BaseModel):
+    transport_security: bool = True
+    security_headers: bool = True
+    cross_origin_policy: bool = True
+    cookie_security: bool = True
+    exposure_checks: bool = True
 
 
 class ScanRequest(BaseModel):
@@ -14,9 +22,10 @@ class ScanRequest(BaseModel):
         examples=["https://example.com", "example.com"],
         description=(
             "Целевой URL для аудита. Поддерживаются HTTP и HTTPS; локальные и "
-            "внутренние адреса запрещены, если не включён режим lab-only."
+            "внутренние адреса запрещены, если не включен режим lab-only."
         ),
     )
+    options: ScanOptions = Field(default_factory=ScanOptions)
 
     @field_validator("target_url")
     @classmethod
@@ -27,6 +36,13 @@ class ScanRequest(BaseModel):
             raise ValueError("URL не должен быть пустым.")
 
         return raw
+
+    @model_validator(mode="after")
+    def validate_options(self) -> "ScanRequest":
+        if not any(self.options.model_dump().values()):
+            raise ValueError("Нужно выбрать хотя бы один параметр проверки.")
+
+        return self
 
 
 class ScanCheck(BaseModel):

@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { CssBaseline, ThemeProvider, createTheme } from '@mui/material'
+import { CssBaseline, ThemeProvider, alpha, createTheme } from '@mui/material'
 import { ruRU } from '@mui/material/locale'
 import App from './App'
 import './index.css'
@@ -8,32 +8,37 @@ import './index.css'
 const theme = createTheme(
   {
     palette: {
-      mode: 'light',
+      mode: 'dark',
       primary: {
-        main: '#0f766e',
+        main: '#f59e0b',
       },
       secondary: {
         main: '#d97706',
       },
       background: {
-        default: '#f4efe5',
-        paper: 'rgba(255, 252, 247, 0.9)',
+        default: '#0b0c0e',
+        paper: '#17191d',
+      },
+      text: {
+        primary: '#f3f4f6',
+        secondary: '#a1a1aa',
       },
       success: {
-        main: '#2e7d32',
+        main: '#22c55e',
       },
       warning: {
-        main: '#ed6c02',
+        main: '#f59e0b',
       },
       error: {
-        main: '#d32f2f',
+        main: '#ef4444',
       },
       info: {
-        main: '#0288d1',
+        main: '#38bdf8',
       },
+      divider: 'rgba(255,255,255,0.08)',
     },
     shape: {
-      borderRadius: 18,
+      borderRadius: 8,
     },
     typography: {
       fontFamily: '"IBM Plex Sans", "Segoe UI", sans-serif',
@@ -43,17 +48,36 @@ const theme = createTheme(
       h2: {
         fontWeight: 700,
       },
+      h3: {
+        fontWeight: 700,
+      },
       h4: {
         fontWeight: 700,
+        letterSpacing: '-0.02em',
+      },
+      h5: {
+        fontWeight: 600,
+      },
+      button: {
+        textTransform: 'none',
+        fontWeight: 600,
       },
     },
     components: {
+      MuiCssBaseline: {
+        styleOverrides: {
+          body: {
+            backgroundColor: '#0b0c0e',
+          },
+        },
+      },
       MuiCard: {
         styleOverrides: {
           root: {
-            backdropFilter: 'blur(14px)',
-            border: '1px solid rgba(15, 118, 110, 0.08)',
-            boxShadow: '0 18px 40px rgba(72, 58, 38, 0.08)',
+            backgroundImage: 'none',
+            backgroundColor: '#17191d',
+            border: '1px solid rgba(255,255,255,0.08)',
+            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.28)',
           },
         },
       },
@@ -61,11 +85,53 @@ const theme = createTheme(
         defaultProps: {
           variant: 'contained',
         },
+        styleOverrides: {
+          root: {
+            borderRadius: 8,
+            minHeight: 48,
+            boxShadow: 'none',
+          },
+        },
+      },
+      MuiChip: {
+        styleOverrides: {
+          root: {
+            borderRadius: 8,
+          },
+        },
+      },
+      MuiOutlinedInput: {
+        styleOverrides: {
+          root: {
+            borderRadius: 8,
+            backgroundColor: alpha('#ffffff', 0.03),
+          },
+        },
       },
       MuiTextField: {
         defaultProps: {
           variant: 'outlined',
           fullWidth: true,
+        },
+      },
+      MuiTableCell: {
+        styleOverrides: {
+          root: {
+            borderBottom: '1px solid rgba(255,255,255,0.08)',
+          },
+          head: {
+            backgroundColor: '#17191d',
+            fontWeight: 600,
+          },
+        },
+      },
+      MuiTableContainer: {
+        styleOverrides: {
+          root: {
+            borderRadius: 8,
+            border: '1px solid rgba(255,255,255,0.06)',
+            backgroundColor: alpha('#ffffff', 0.02),
+          },
         },
       },
     },
